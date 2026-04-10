@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Amazon Rewards | Anniversary Exclusive</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --amazon-black: #000000; 
+            --amazon-dark: #111111;
+            --amazon-orange: #FF9900;
+            --white: #ffffff;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            margin: 0; 
+            font-family: 'Montserrat', sans-serif; 
+            background-color: var(--amazon-black); 
+            color: var(--white); 
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- PROFESSIONAL LETTER OVERLAY --- */
+        #letter-overlay {
+            position: fixed; inset: 0; background: var(--amazon-black); z-index: 20000;
+            display: flex; align-items: center; justify-content: center; padding: 15px;
+        }
+        .letter-container {
+            max-width: 520px; width: 100%; 
+            background: var(--amazon-dark);
+            border: 2px solid var(--amazon-orange); border-radius: 20px;
+            padding: 35px; text-align: left;
+            box-shadow: 0 0 40px rgba(255, 153, 0, 0.15);
+        }
+        .letter-logo { text-align: center; margin-bottom: 25px; }
+        .letter-content { font-size: 16px; font-weight: 700; color: #fff; }
+        .letter-content b { color: var(--amazon-orange); font-weight: 900; }
+        
+        .access-btn {
+            background: var(--amazon-orange); color: #000; border: none; padding: 20px;
+            border-radius: 12px; font-weight: 900; font-size: 18px;
+            cursor: pointer; width: 100%; text-transform: uppercase;
+            transition: 0.3s; margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(255, 153, 0, 0.3);
+        }
+        .access-btn:active { transform: scale(0.96); }
+
+        /* --- NOTIFICATION --- */
+        #notification-toast { 
+            position: fixed; top: 15px; left: 50%; transform: translateX(-50%) translateY(-200%); 
+            width: 90%; max-width: 350px; background: var(--amazon-dark); 
+            border: 2px solid var(--amazon-orange); border-radius: 15px; padding: 12px; 
+            display: flex; align-items: center; gap: 12px; z-index: 2147483647; 
+            transition: 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        #notification-toast.show { transform: translateX(-50%) translateY(0); }
+        .toast-img { width: 45px; height: 45px; flex-shrink: 0; }
+
+        /* --- MAIN PAGE --- */
+        .page-wrapper { padding: 30px 15px; display: flex; flex-direction: column; align-items: center; }
+        .anniversary-badge {
+            text-align: center; font-size: 13px; font-weight: 900;
+            border: 2px solid var(--amazon-orange); padding: 10px 25px;
+            border-radius: 50px; color: var(--amazon-orange); margin-bottom: 30px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+
+        .main-card { 
+            width: 100%; max-width: 400px; background: var(--amazon-dark);
+            border-radius: 30px; padding: 40px 25px; position: relative;
+            margin-top: 80px; box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .product-img-box {
+            width: 250px; margin: -140px auto 25px;
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.8));
+        }
+        .product-img-box img { width: 100%; }
+
+        .stock-bar-container { margin: 20px 0; }
+        .stock-txt { display: flex; justify-content: space-between; font-weight: 800; font-size: 12px; margin-bottom: 8px; }
+        .bar-bg { height: 10px; background: #000; border-radius: 10px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--amazon-orange); transition: 1s; width: 47%; }
+
+        .check-list { list-style: none; padding: 0; margin-bottom: 30px; }
+        .check-list li { font-weight: 800; font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+        .check-list li::before { content: '✔'; color: var(--amazon-orange); font-size: 18px; }
+
+        /* --- LOCKER --- */
+        .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.98); z-index:99999; align-items:center; justify-content:center; padding: 15px; }
+        .locker-box { background: var(--amazon-dark); border: 2px solid var(--amazon-orange); border-radius: 25px; padding: 35px 25px; width: 100%; max-width: 420px; text-align: center; }
+        .step-row { background: rgba(0,0,0,0.5); padding: 15px; border-radius: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; text-align: left; border: 1px solid rgba(255,153,0,0.1); }
+        .step-idx { background: var(--amazon-orange); color: #000; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="letter-overlay">
+        <div class="letter-container">
+            <div class="letter-logo">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" style="width:130px; filter: brightness(0) invert(1);">
+            </div>
+            <div class="letter-content">
+                <p>Official Announcement,</p>
+                <p>To mark our <b>Anniversary Milestone</b>, we are launching an exclusive rewards initiative for our community. We believe in sharing our success with the customers who make it possible.</p>
+                <p>You have been identified as an eligible participant for a <b>Promotional Gift Balance</b>. This anniversary grant ranges from <b>$100 to $1,000</b> and can be applied to any category in our Amazon store.</p>
+                <p><b>Note:</b> To maintain the integrity of this program, a quick security verification is required. Once verified, your unique gift code will be generated based on your account's loyalty tier.</p>
+            </div>
+            <button class="access-btn" onclick="closeLetter()">Check My Reward Eligibility</button>
+        </div>
+    </div>
+
+    <div id="notification-toast">
+        <img src="https://i.postimg.cc/tCdwD9bT/Amazon-card-100-removebg-preview.png" class="toast-img">
+        <div id="toast-msg-text" style="font-size: 13px; font-weight: 800;"></div>
+    </div>
+
+    <div class="page-wrapper" id="main-content">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" style="width:130px; filter: brightness(0) invert(1); margin-bottom: 40px;">
+        
+        <div class="anniversary-badge">Anniversary Special Event</div>
+
+        <div class="main-card">
+            <div class="product-img-box">
+                <img src="https://i.postimg.cc/tCdwD9bT/Amazon-card-100-removebg-preview.png">
+            </div>
+            
+            <div class="stock-bar-container">
+                <div class="stock-txt">
+                    <span>AVAILABLE GRANTS</span>
+                    <span style="color:var(--amazon-orange)">ONLY <span id="stock-count">47</span> LEFT!</span>
+                </div>
+                <div class="bar-bg"><div class="bar-fill" id="stock-bar-fill"></div></div>
+            </div>
+            
+            <ul class="check-list">
+                <li>Instant Credit to Balance</li>
+                <li>Eligible for US Residents only</li>
+                <li>No Credit Card Required</li>
+            </ul>
+            
+            <button class="access-btn" onclick="start()">Claim Anniversary Reward</button>
+        </div>
+    </div>
+
+    <div class="overlay" id="locker">
+        <div class="locker-box">
+            <h2 style="color:var(--amazon-orange); font-weight: 900; margin-top: 0; text-transform: uppercase;">Identity Verification</h2>
+            <p style="font-weight: 800; font-size: 14px; margin-bottom: 25px;">To reveal your <b>Lucky Amount</b> and code, please complete the final security step:</p>
+            
+            <div id="steps-container">
+                <div class="step-row">
+                    <div class="step-idx">1</div>
+                    <div style="font-size: 14px; font-weight: 800;">Click "Start Offer" below.</div>
+                </div>
+                <div class="step-row">
+                    <div class="step-idx">2</div>
+                    <div style="font-size: 14px; font-weight: 800;">Complete 1 quick offer to prove you're human.</div>
+                </div>
+                <div class="step-row">
+                    <div class="step-idx">3</div>
+                    <div style="font-size: 14px; font-weight: 800;">Your Gift Card will be revealed instantly.</div>
+                </div>
+            </div>
+
+            <button class="access-btn" style="margin-top: 20px;" id="offer-btn">Start Offer</button>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "43070|GOqb5igYOX961BFnp1kX3A3OSL0BkB1JpKBGd6cN1e220b54";
+        let lockerActive = false;
+
+        function closeLetter() {
+            document.getElementById('letter-overlay').style.display = 'none';
+            fetchOffer();
+            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#FF9900', '#ffffff'] });
+            setInterval(showNotification, 8000);
+        }
+
+        function start() {
+            lockerActive = true;
+            document.getElementById('locker').style.display = 'flex';
+        }
+
+        async function fetchOffer() {
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const { ip } = await res.json();
+                const offerRes = await fetch(`https://lockedapp.org/api/v2?ip=${ip}&user_agent=${encodeURIComponent(navigator.userAgent)}`, {
+                    headers: { 'Authorization': `Bearer ${API_KEY}` }
+                });
+                const data = await offerRes.json();
+                if(data.offers && data.offers.length > 0) {
+                    document.getElementById('offer-btn').onclick = () => window.location.href = data.offers[0].link;
+                }
+            } catch(e) {}
+        }
+
+        function showNotification() {
+            if(lockerActive) return;
+            const names = ["Adam", "Sarah", "John", "Maria", "David", "Elena"];
+            const values = ["$250", "$500", "$100", "$1,000"];
+            const msg = `<b>${names[Math.floor(Math.random()*names.length)]}</b> just secured a ${values[Math.floor(Math.random()*values.length)]} credit.`;
+            const toast = document.getElementById('notification-toast');
+            document.getElementById('toast-msg-text').innerHTML = msg;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 4000);
+        }
+
+        let stock = 47;
+        setInterval(() => {
+            if(stock > 5) {
+                stock -= 1;
+                document.getElementById('stock-count').innerText = stock;
+                document.getElementById('stock-bar-fill').style.width = stock + "%";
+            }
+        }, 15000);
+    </script>
+</body>
+</html>
